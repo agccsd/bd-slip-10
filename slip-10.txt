@@ -1,0 +1,59 @@
+==================================================
+SLIP 10 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. List the files in the /user/data directory using an absolute path.
+hdfs dfs -ls /user/data
+
+b. Change into the /user/data/subdir directory using an absolute path.
+# Use /user/data/subdir directly in HDFS commands
+
+c. List the files in the current directory.
+hdfs dfs -ls /user/data/subdir
+
+d. Change into the root directory.
+hdfs dfs -ls /
+
+
+2. Consider the Temperature Data set. Write a Map Reduce program to find maximum temperature for each weather station.
+from mrjob.job import MRJob
+
+class MaxTemp(MRJob):
+    def mapper(self, _, line):
+        data = line.split(',')
+        station = data[0]
+        entry = data[2]
+        temp = float(data[3])
+        if entry == "TMAX":
+            yield station, temp
+
+    def reducer(self, station, temp):
+        yield station, max(temp)
+
+if __name__ == '__main__':
+    MaxTemp.run()
+
+
+3. Solve the following using Pig:
+Consider the employee.csv file in the format (eno, ename, salary, dept, age). Write PIG script for the following:
+
+a. Load a file "employee.csv".
+emp = LOAD 'employee.csv' USING PigStorage(',')
+AS (eno:int, ename:chararray, salary:float, dept:chararray, age:int);
+
+b. Display all employees of Computer Department.
+computer = FILTER emp BY dept == 'ComputerDepartment';
+DUMP computer;
+
+c. Dump all employees whose age is less than 30.
+young = FILTER emp BY age < 30;
+DUMP young;
+
+d. Group the above relation by department.
+grouped = GROUP emp BY dept;
+DUMP grouped;
+
+e. Dump employee having maximum age.
+max_age = FOREACH (GROUP emp ALL) GENERATE MAX(emp.age);
+DUMP max_age;
